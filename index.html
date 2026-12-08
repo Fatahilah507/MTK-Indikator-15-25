@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Matematika Interaktif: Pengukuran & Volume Balok</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          ∑
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Kuis Matematika Interaktif</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Konversi Satuan &amp; Volume Bangun Ruang</p>
+        </div>
+      </div>
+
+      <!-- Progress Indicator -->
+      <div id="header-progress-container" class="flex items-center gap-3">
+        <span id="question-counter-text" class="text-xs sm:text-sm font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">
+          Soal 1 dari 4
+        </span>
+      </div>
+    </div>
+
+    <!-- Stepper Navigation Bar -->
+    <div id="stepper-bar" class="bg-slate-50/80 border-t border-slate-100 px-4 py-2.5">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5" id="step-buttons">
+          <!-- Step buttons injected via JS -->
+        </div>
+        <div class="text-xs text-slate-500 hidden sm:block" id="answered-status-text">
+          0 / 4 soal terjawab
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Custom Notification Banner (replaces alert/confirm) -->
+    <div id="notification-banner" class="hidden mb-5 rounded-xl p-4 border flex items-start justify-between gap-3 transition-all">
+      <div class="flex items-start gap-3">
+        <span id="notification-icon" class="text-lg mt-0.5">⚠️</span>
+        <div>
+          <p id="notification-title" class="font-semibold text-sm"></p>
+          <p id="notification-message" class="text-xs sm:text-sm mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="hideNotification()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+    </div>
+
+    <!-- Quiz View Container -->
+    <div id="quiz-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <!-- Question Header Badge -->
+      <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="badge-number" class="px-3 py-1 rounded-lg bg-brand-600 text-white text-xs sm:text-sm font-bold">
+            Soal 1
+          </span>
+          <span id="badge-type" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">
+            Benar / Salah Kompleks
+          </span>
+        </div>
+        <span id="badge-topic" class="text-xs font-medium text-slate-500">
+          Topik: Pengukuran Panjang &amp; Berat
+        </span>
+      </div>
+
+      <!-- Dynamic Question Content -->
+      <div id="question-body" class="p-5 sm:p-8 space-y-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
+          <span>←</span> Sebelumnya
+        </button>
+
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 shadow-sm transition flex items-center gap-2">
+            Selanjutnya <span>→</span>
+          </button>
+          <button id="btn-submit" onclick="attemptSubmitQuiz()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-sm transition flex items-center gap-2">
+            <span>✓</span> Periksa Jawaban &amp; Nilai
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results & Review Container (Hidden initially) -->
+    <div id="results-container" class="hidden space-y-6">
+      <!-- Score Summary Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 text-3xl mb-4 border border-brand-100">
+          🏆
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hasil Evaluasi Kuis</h2>
+        <p id="score-feedback-subtitle" class="text-slate-600 text-sm sm:text-base mt-1 max-w-lg mx-auto">
+          Berikut adalah ringkasan nilai dan pembahasan lengkap setiap soal.
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+          <div class="bg-brand-50 border border-brand-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Skor Akhir</p>
+            <p id="final-score-value" class="text-3xl sm:text-4xl font-extrabold text-brand-600 mt-1">100</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Soal Tepat Sempurna</p>
+            <p id="perfect-questions-value" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">4 / 4</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Poin Benar</p>
+            <p id="raw-points-value" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">8 / 8</p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 shadow-sm transition inline-flex items-center gap-2">
+            <span>↻</span> Ulangi Kuis
+          </button>
+          <a href="#review-section" class="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            Lihat Pembahasan Detail ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Detailed Review Section -->
+      <div id="review-section" class="space-y-5">
+        <h3 class="text-lg sm:text-xl font-bold text-slate-900 px-1">Pembahasan Langkah demi Langkah</h3>
+        <div id="review-cards-list" class="space-y-5">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <div class="text-center pt-2 pb-6">
+        <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-slate-800 text-white font-semibold text-sm hover:bg-slate-900 transition inline-flex items-center gap-2">
+          <span>↻</span> Kerjakan Ulang dari Awal
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+    Media Latihan Matematika Interaktif • Materi Pengukuran Satuan &amp; Volume Balok
+  </footer>
+
+  <script>
+    // Data 4 Soal Lengkap beserta Tabel, Visual SVG, Kunci Jawaban, dan Pembahasan
+    const quizQuestions = [
+      {
+        id: 1,
+        type: 'true_false_multi',
+        typeLabel: 'Benar / Salah (3 Pernyataan)',
+        topic: 'Konversi & Perbandingan Panjang dan Berat',
+        story: 'Dalam rangka persiapan kegiatan bakti sosial di desa, Bu Ratna membeli beberapa bahan kebutuhan pokok dan kain. Data hasil penimbangan dan pengukuran dicatat dalam tabel berikut.',
+        instruction: 'Berdasarkan informasi di atas, tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut!',
+        tableHeaders: ['Bahan', 'Panjang', 'Berat'],
+        tableRows: [
+          ['Kain flanel', '2,4 m', '180 gram'],
+          ['Tali tambang', '320 cm', '1,2 kg'],
+          ['Pita dekorasi', '45 dm', '240 gram'],
+          ['Beras karung', '60 cm', '2,4 kg']
+        ],
+        statements: [
+          {
+            id: 's1_1',
+            text: 'Panjang pita dekorasi lebih panjang daripada panjang tali tambang.',
+            correct: true,
+            explanation: 'Pita dekorasi = 45 dm = 450 cm, sedangkan tali tambang = 320 cm. Karena 450 cm > 320 cm, pernyataan ini <strong>Benar</strong>.'
+          },
+          {
+            id: 's1_2',
+            text: 'Panjang kain flanel sama dengan 2.400 mm.',
+            correct: true,
+            explanation: '1 meter = 1.000 mm. Maka kain flanel = 2,4 m × 1.000 = 2.400 mm. Pernyataan ini <strong>Benar</strong>.'
+          },
+          {
+            id: 's1_3',
+            text: 'Berat beras karung sepuluh kali berat pita dekorasi.',
+            correct: true,
+            explanation: 'Berat beras karung = 2,4 kg = 2.400 gram, sedangkan pita dekorasi = 240 gram. Karena 240 gram × 10 = 2.400 gram, pernyataan ini <strong>Benar</strong>.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        type: 'true_false_multi',
+        typeLabel: 'Benar / Salah (3 Pernyataan)',
+        topic: 'Konversi & Perbandingan Panjang dan Berat',
+        story: 'Pak Rudi sedang merapikan stok barang di toko alat tulis dan perlengkapan rumah tangga. Berikut adalah catatan ukuran dan massa beberapa barang yang baru diterima.',
+        instruction: 'Berdasarkan informasi di atas, tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut!',
+        tableHeaders: ['Barang', 'Panjang', 'Berat'],
+        tableRows: [
+          ['Selang air', '4,5 m', '600 gram'],
+          ['Kayu reng', '250 cm', '1,8 kg'],
+          ['Terpal kecil', '30 dm', '900 gram'],
+          ['Pipa paralon', '180 cm', '1,2 kg']
+        ],
+        statements: [
+          {
+            id: 's2_1',
+            text: 'Panjang kayu reng lebih pendek daripada panjang terpal kecil.',
+            correct: true,
+            explanation: 'Kayu reng = 250 cm, sedangkan terpal kecil = 30 dm = 300 cm. Karena 250 cm < 300 cm, pernyataan ini <strong>Benar</strong>.'
+          },
+          {
+            id: 's2_2',
+            text: 'Panjang selang air sama dengan 450 cm.',
+            correct: true,
+            explanation: '1 meter = 100 cm. Maka panjang selang air = 4,5 m × 100 = 450 cm. Pernyataan ini <strong>Benar</strong>.'
+          },
+          {
+            id: 's2_3',
+            text: 'Berat kayu reng tiga kali berat selang air.',
+            correct: true,
+            explanation: 'Berat kayu reng = 1,8 kg = 1.800 gram, sedangkan selang air = 600 gram. Karena 600 gram × 3 = 1.800 gram, pernyataan ini <strong>Benar</strong>.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        type: 'multiple_choice',
+        typeLabel: 'Pilihan Ganda',
+        topic: 'Volume Balok dengan Batas Ketinggian',
+        story: 'Siti memiliki sebuah akuarium berbentuk balok dengan ukuran panjang <strong>90 cm</strong>, lebar <strong>40 cm</strong>, dan tinggi <strong>50 cm</strong>. Agar ikan tidak mudah melompat keluar, Siti mengisi air ke dalam akuarium hingga ketinggiannya bersisa <strong>15 cm</strong> dari bibir atas akuarium.',
+        instruction: 'Berdasarkan informasi tersebut, volume air di dalam akuarium adalah ....',
+        svgType: 'aquarium',
+        options: [
+          { key: 'A', text: '126.000 cm³' },
+          { key: 'B', text: '144.000 cm³' },
+          { key: 'C', text: '180.000 cm³' },
+          { key: 'D', text: '216.000 cm³' }
+        ],
+        correctOption: 'A',
+        explanationSteps: [
+          'Diketahui: Panjang (p) = 90 cm, Lebar (l) = 40 cm, Tinggi akuarium = 50 cm.',
+          'Karena air diisi hingga bersisa 15 cm dari bibir atas, maka tinggi air = 50 cm − 15 cm = <strong>35 cm</strong>.',
+          'Volume air = p × l × t<sub>air</sub> = 90 cm × 40 cm × 35 cm = <strong>126.000 cm³</strong>.'
+        ]
+      },
+      {
+        id: 4,
+        type: 'multiple_choice',
+        typeLabel: 'Pilihan Ganda',
+        topic: 'Volume Balok dengan Batas Ketinggian',
+        story: 'Sebuah kotak penyimpanan beras berbentuk balok memiliki panjang <strong>70 cm</strong>, lebar <strong>40 cm</strong>, dan tinggi <strong>50 cm</strong>. Karena bagian atas kotak akan dipasangi penutup pengaman setebal ruang kosong <strong>10 cm</strong>, beras hanya dimasukkan sampai batas <strong>10 cm</strong> di bawah permukaan atas kotak.',
+        instruction: 'Berdasarkan informasi tersebut, volume beras yang dapat ditampung dalam kotak adalah ....',
+        svgType: 'ricebox',
+        options: [
+          { key: 'A', text: '112.000 cm³' },
+          { key: 'B', text: '126.000 cm³' },
+          { key: 'C', text: '140.000 cm³' },
+          { key: 'D', text: '168.000 cm³' }
+        ],
+        correctOption: 'A',
+        explanationSteps: [
+          'Diketahui: Panjang (p) = 70 cm, Lebar (l) = 40 cm, Tinggi kotak = 50 cm.',
+          'Batas ruang kosong bagian atas = 10 cm, sehingga tinggi tumpukan beras = 50 cm − 10 cm = <strong>40 cm</strong>.',
+          'Volume beras = p × l × t<sub>beras</sub> = 70 cm × 40 cm × 40 cm = <strong>112.000 cm³</strong>.'
+        ]
+      }
+    ];
+
+    // State Aplikasi
+    let currentQuestionIndex = 0;
+    let userAnswers = {
+      1: { s1_1: null, s1_2: null, s1_3: null },
+      2: { s2_1: null, s2_2: null, s2_3: null },
+      3: null,
+      4: null
+    };
+    let isSubmitted = false;
+
+    // Helper: Render SVG 3D Balok Transparan
+    function generateCuboidSVG(type) {
+      const isWater = type === 'aquarium';
+      const lengthLabel = isWater ? '90 cm' : '70 cm';
+      const widthLabel = '40 cm';
+      const totalHeightLabel = '50 cm';
+      const emptyLabel = isWater ? '15 cm (kosong)' : '10 cm (ruang kosong)';
+      const contentLabel = isWater ? 'Air (t = 35 cm)' : 'Beras (t = 40 cm)';
+
+      // Proporsi visual tinggi kosong vs isi
+      const fillTopY = isWater ? 114 : 104;
+      const fillTopBackY = isWater ? 74 : 64;
+
+      // Warna tema air (biru) vs beras (amber/krem hangat)
+      const fillFront = isWater ? '#38bdf8' : '#fbbf24';
+      const fillSide = isWater ? '#0284c7' : '#d97706';
+      const fillSurface = isWater ? '#bae6fd' : '#fde68a';
+      const strokeColor = isWater ? '#0369a1' : '#92400e';
+      const emptyBg = isWater ? '#f0f9ff' : '#fffbeb';
+
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center">
+          <div class="w-full max-w-md">
+            <svg viewBox="0 0 460 280" class="w-full h-auto drop-shadow-sm" role="img" aria-label="Ilustrasi bangun ruang balok">
+              <!-- Definisi panah dimensi -->
+              <defs>
+                <marker id="arrow-${type}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+              </defs>
+
+              <!-- Garis panah Tinggi Total di sisi kiri -->
+              <line x1="78" y1="80" x2="78" y2="230" stroke="#334155" stroke-width="1.8" marker-start="url(#arrow-${type})" marker-end="url(#arrow-${type})"/>
+              <text x="68" y="160" text-anchor="end" font-size="14" font-weight="700" fill="#1e293b">${totalHeightLabel}</text>
+
+              <!-- Sisi belakang kotak (garis putus-putus) -->
+              <line x1="165" y1="40" x2="165" y2="190" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5"/>
+              <line x1="165" y1="190" x2="105" y2="230" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5"/>
+              <line x1="165" y1="190" x2="365" y2="190" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+              <!-- Area Kosong Atas -->
+              <polygon points="105,80 305,80 305,${fillTopY} 105,${fillTopY}" fill="${emptyBg}" fill-opacity="0.7"/>
+              <polygon points="305,80 365,40 365,${fillTopBackY} 305,${fillTopY}" fill="${emptyBg}" fill-opacity="0.5"/>
+
+              <!-- Isi (Air / Beras) Bagian Depan -->
+              <polygon points="105,${fillTopY} 305,${fillTopY} 305,230 105,230" fill="${fillFront}" fill-opacity="0.78"/>
+              <!-- Isi Bagian Samping Kanan -->
+              <polygon points="305,${fillTopY} 365,${fillTopBackY} 365,190 305,230" fill="${fillSide}" fill-opacity="0.82"/>
+              <!-- Permukaan Atas Isi -->
+              <polygon points="105,${fillTopY} 305,${fillTopY} 365,${fillTopBackY} 165,${fillTopBackY}" fill="${fillSurface}" fill-opacity="0.85" stroke="${strokeColor}" stroke-width="1.2"/>
+
+              <!-- Kerangka Luar Balok -->
+              <!-- Depan -->
+              <rect x="105" y="80" width="200" height="150" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- Tutup Atas -->
+              <polygon points="105,80 165,40 365,40 305,80" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- Samping Kanan -->
+              <polyline points="365,40 365,190 305,230" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+
+              <!-- Label Bagian Kosong -->
+              <text x="205" y="${(80 + fillTopY) / 2 + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${strokeColor}">
+                ${emptyLabel}
+              </text>
+
+              <!-- Label Isi di tengah -->
+              <rect x="145" y="${(fillTopY + 230) / 2 - 12}" width="120" height="24" rx="6" fill="#ffffff" fill-opacity="0.88"/>
+              <text x="205" y="${(fillTopY + 230) / 2 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">
+                ${contentLabel}
+              </text>
+
+              <!-- Label Panjang (bawah) -->
+              <text x="205" y="255" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">${lengthLabel}</text>
+
+              <!-- Label Lebar (kanan bawah miring) -->
+              <text x="352" y="224" text-anchor="start" font-size="14" font-weight="700" fill="#1e293b">${widthLabel}</text>
+            </svg>
+          </div>
+          <p class="text-xs text-slate-500 mt-1 text-center">Ilustrasi ukuran balok dan batas ketinggian isi (gambar tidak berskala penuh)</p>
+        </div>
+      `;
+    }
+
+    // Cek apakah suatu soal sudah dijawab lengkap
+    function isQuestionAnswered(question) {
+      if (question.type === 'true_false_multi') {
+        const ansObj = userAnswers[question.id];
+        return question.statements.every(st => ansObj[st.id] !== null);
+      } else {
+        return userAnswers[question.id] !== null;
+      }
+    }
+
+    // Update tombol stepper di atas & status terjawab
+    function updateStepperUI() {
+      const stepContainer = document.getElementById('step-buttons');
+      stepContainer.innerHTML = '';
+
+      let answeredCount = 0;
+
+      quizQuestions.forEach((q, idx) => {
+        const answered = isQuestionAnswered(q);
+        if (answered) answeredCount++;
+
+        const isCurrent = idx === currentQuestionIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          hideNotification();
+          currentQuestionIndex = idx;
+          renderCurrentQuestion();
+        };
+
+        let classes = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shrink-0 border ';
+        if (isCurrent) {
+          classes += 'bg-brand-600 text-white border-brand-600 shadow-sm';
+        } else if (answered) {
+          classes += 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+        } else {
+          classes += 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+
+        btn.className = classes;
+        btn.innerHTML = `
+          <span>Soal ${q.id}</span>
+          ${answered ? '<span class="text-[10px]">✓</span>' : ''}
+        `;
+        stepContainer.appendChild(btn);
+      });
+
+      document.getElementById('question-counter-text').textContent = `Soal ${currentQuestionIndex + 1} dari ${quizQuestions.length}`;
+      document.getElementById('answered-status-text').textContent = `${answeredCount} / ${quizQuestions.length} soal terjawab`;
+    }
+
+    // Render soal aktif
+    function renderCurrentQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      updateStepperUI();
+
+      document.getElementById('badge-number').textContent = `Soal ${q.id}`;
+      document.getElementById('badge-type').textContent = q.typeLabel;
+      document.getElementById('badge-topic').textContent = `Topik: ${q.topic}`;
+
+      const bodyEl = document.getElementById('question-body');
+
+      if (q.type === 'true_false_multi') {
+        const tableHeadersHtml = q.tableHeaders.map(h => `
+          <th class="px-4 py-3 text-center text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider border-b border-slate-200 bg-slate-100">
+            ${h}
+          </th>
+        `).join('');
+
+        const tableRowsHtml = q.tableRows.map((row, rIdx) => `
+          <tr class="${rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'} hover:bg-brand-50/40 transition">
+            <td class="px-4 py-3 text-sm font-semibold text-slate-800 border-b border-slate-200">${row[0]}</td>
+            <td class="px-4 py-3 text-sm text-center text-slate-700 border-b border-slate-200 font-medium">${row[1]}</td>
+            <td class="px-4 py-3 text-sm text-center text-slate-700 border-b border-slate-200 font-medium">${row[2]}</td>
+          </tr>
+        `).join('');
+
+        const statementsHtml = q.statements.map((st, sIdx) => {
+          const currentVal = userAnswers[q.id][st.id];
+          const isTrueSelected = currentVal === true;
+          const isFalseSelected = currentVal === false;
+
+          return `
+            <tr class="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/80 transition">
+              <td class="p-4 text-sm sm:text-base text-slate-800 leading-relaxed">
+                <span class="font-semibold text-slate-400 mr-1.5">${sIdx + 1}.</span> ${st.text}
+              </td>
+              <td class="p-3 text-center align-middle w-24 sm:w-28">
+                <label class="cursor-pointer inline-flex items-center justify-center w-full py-2 px-2 rounded-xl border transition select-none ${
+                  isTrueSelected
+                    ? 'bg-brand-600 border-brand-600 text-white font-bold shadow-sm'
+                    : 'bg-white border-slate-300 text-slate-600 hover:border-brand-400'
+                }">
+                  <input type="radio" name="${st.id}" value="true" class="sr-only" ${isTrueSelected ? 'checked' : ''} onchange="selectStatement(${q.id}, '${st.id}', true)">
+                  <span class="text-xs sm:text-sm">Benar</span>
+                </label>
+              </td>
+              <td class="p-3 text-center align-middle w-24 sm:w-28">
+                <label class="cursor-pointer inline-flex items-center justify-center w-full py-2 px-2 rounded-xl border transition select-none ${
+                  isFalseSelected
+                    ? 'bg-brand-600 border-brand-600 text-white font-bold shadow-sm'
+                    : 'bg-white border-slate-300 text-slate-600 hover:border-brand-400'
+                }">
+                  <input type="radio" name="${st.id}" value="false" class="sr-only" ${isFalseSelected ? 'checked' : ''} onchange="selectStatement(${q.id}, '${st.id}', false)">
+                  <span class="text-xs sm:text-sm">Salah</span>
+                </label>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        bodyEl.innerHTML = `
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${q.story}</p>
+
+          <!-- Tabel Data -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-xs max-w-2xl mx-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr>${tableHeadersHtml}</tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <p class="text-sm sm:text-base text-brand-700 font-medium italic pt-1">${q.instruction}</p>
+
+          <!-- Tabel Pernyataan Benar / Salah -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-xs">
+            <table class="w-full border-collapse bg-white">
+              <thead>
+                <tr class="bg-brand-50 border-b border-slate-200">
+                  <th class="p-4 text-left text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider">Pernyataan</th>
+                  <th class="p-3 text-center text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider w-24 sm:w-28">Benar</th>
+                  <th class="p-3 text-center text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider w-24 sm:w-28">Salah</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${statementsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        // Soal Pilihan Ganda (Soal 3 & 4)
+        const selectedOpt = userAnswers[q.id];
+        const optionsHtml = q.options.map(opt => {
+          const isSelected = selectedOpt === opt.key;
+          return `
+            <button type="button" onclick="selectOption(${q.id}, '${opt.key}')"
+              class="w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-4 ${
+                isSelected
+                  ? 'border-brand-600 bg-brand-50/70 shadow-xs'
+                  : 'border-slate-200 bg-white hover:border-brand-300 hover:bg-slate-50'
+              }">
+              <span class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 transition ${
+                isSelected
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-slate-100 text-slate-700'
+              }">
+                ${opt.key}
+              </span>
+              <span class="text-base sm:text-lg font-semibold ${isSelected ? 'text-brand-900' : 'text-slate-800'}">
+                ${opt.text}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        bodyEl.innerHTML = `
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${q.story}</p>
+
+          ${generateCuboidSVG(q.svgType)}
+
+          <p class="text-sm sm:text-base font-semibold text-slate-900">${q.instruction}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${optionsHtml}
+          </div>
+        `;
+      }
+
+      // Atur tombol navigasi bawah
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnSubmit = document.getElementById('btn-submit');
+
+      btnPrev.disabled = currentQuestionIndex === 0;
+
+      if (currentQuestionIndex === quizQuestions.length - 1) {
+        btnNext.classList.add('hidden');
+        btnSubmit.classList.remove('hidden');
+      } else {
+        btnNext.classList.remove('hidden');
+        btnSubmit.classList.add('hidden');
+      }
+    }
+
+    // Event handlers jawaban
+    function selectStatement(questionId, statementId, value) {
+      userAnswers[questionId][statementId] = value;
+      hideNotification();
+      renderCurrentQuestion();
+    }
+
+    function selectOption(questionId, optionKey) {
+      userAnswers[questionId] = optionKey;
+      hideNotification();
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        hideNotification();
+        currentQuestionIndex--;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIndex < quizQuestions.length - 1) {
+        hideNotification();
+        currentQuestionIndex++;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Notifikasi Banner (Pengganti alert/confirm)
+    function showNotification(type, title, message) {
+      const banner = document.getElementById('notification-banner');
+      const iconEl = document.getElementById('notification-icon');
+      const titleEl = document.getElementById('notification-title');
+      const msgEl = document.getElementById('notification-message');
+
+      banner.classList.remove('hidden', 'bg-amber-50', 'border-amber-300', 'text-amber-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+      if (type === 'warning') {
+        banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        iconEl.textContent = '⚠️';
+      } else {
+        banner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        iconEl.textContent = 'ℹ️';
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+    }
+
+    function hideNotification() {
+      document.getElementById('notification-banner').classList.add('hidden');
+    }
+
+    // Validasi & Submit Kuis
+    function attemptSubmitQuiz() {
+      const unansweredQuestions = quizQuestions.filter(q => !isQuestionAnswered(q));
+
+      if (unansweredQuestions.length > 0) {
+        const listNums = unansweredQuestions.map(q => `Soal ${q.id}`).join(', ');
+        showNotification(
+          'warning',
+          'Masih ada soal yang belum lengkap dijawab!',
+          `Silakan lengkapi jawaban pada ${listNums} terlebih dahulu sebelum memeriksa hasil akhir.`
+        );
+        // Arahkan otomatis ke soal pertama yang belum lengkap
+        const firstUnansweredIdx = quizQuestions.findIndex(q => !isQuestionAnswered(q));
+        if (firstUnansweredIdx !== -1) {
+          currentQuestionIndex = firstUnansweredIdx;
+          renderCurrentQuestion();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      hideNotification();
+      evaluateAndShowResults();
+    }
+
+    // Hitung skor dan render halaman hasil & pembahasan
+    function evaluateAndShowResults() {
+      isSubmitted = true;
+
+      // Total poin: Soal 1 (3 poin), Soal 2 (3 poin), Soal 3 (1 poin), Soal 4 (1 poin) = 8 poin
+      let earnedPoints = 0;
+      const maxPoints = 8;
+      let perfectQuestions = 0;
+
+      const reviewCardsHtml = quizQuestions.map(q => {
+        if (q.type === 'true_false_multi') {
+          let qPoints = 0;
+          const statementRows = q.statements.map((st, idx) => {
+            const uAns = userAnswers[q.id][st.id];
+            const isCorrect = uAns === st.correct;
+            if (isCorrect) {
+              earnedPoints++;
+              qPoints++;
+            }
+
+            const userLabel = uAns === true ? 'Benar' : 'Salah';
+            const correctLabel = st.correct === true ? 'Benar' : 'Salah';
+
+            return `
+              <div class="p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'} space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <p class="text-sm sm:text-base font-semibold text-slate-900">
+                    ${idx + 1}. ${st.text}
+                  </p>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${
+                    isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  }">
+                    ${isCorrect ? '✓ Tepat' : '✕ Kurang Tepat'}
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs sm:text-sm">
+                  <span class="text-slate-600">Jawabanmu: <strong class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userLabel}</strong></span>
+                  <span class="text-slate-600">Kunci Jawaban: <strong class="text-slate-900">${correctLabel}</strong></span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 bg-white/80 p-3 rounded-lg border border-slate-200/80">
+                  <span class="font-bold text-brand-700">Pembahasan:</span> ${st.explanation}
+                </p>
+              </div>
+            `;
+          }).join('');
+
+          const isAllCorrect = qPoints === q.statements.length;
+          if (isAllCorrect) perfectQuestions++;
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">Soal ${q.id}</span>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-700">${q.topic}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isAllCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                }">
+                  Benar ${qPoints} dari ${q.statements.length} pernyataan
+                </span>
+              </div>
+              <div class="p-5 sm:p-6 space-y-3">
+                <p class="text-sm text-slate-600 mb-3">${q.story}</p>
+                ${statementRows}
+              </div>
+            </div>
+          `;
+        } else {
+          // Pilihan Ganda
+          const uOpt = userAnswers[q.id];
+          const isCorrect = uOpt === q.correctOption;
+          if (isCorrect) {
+            earnedPoints++;
+            perfectQuestions++;
+          }
+
+          const userOptObj = q.options.find(o => o.key === uOpt);
+          const correctOptObj = q.options.find(o => o.key === q.correctOption);
+
+          const stepsHtml = q.explanationSteps.map(step => `<li class="leading-relaxed">${step}</li>`).join('');
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">Soal ${q.id}</span>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-700">${q.topic}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                }">
+                  ${isCorrect ? '✓ Jawaban Benar' : '✕ Jawaban Salah'}
+                </span>
+              </div>
+              <div class="p-5 sm:p-6 space-y-4">
+                <p class="text-sm text-slate-700 leading-relaxed">${q.story}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Jawaban Kamu</p>
+                    <p class="text-sm sm:text-base font-bold mt-0.5 ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
+                      ${userOptObj ? `${userOptObj.key}. ${userOptObj.text}` : '-'}
+                    </p>
+                  </div>
+                  <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Kunci Jawaban</p>
+                    <p class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
+                      ${correctOptObj.key}. ${correctOptObj.text}
+                    </p>
+                  </div>
+                </div>
+                <div class="bg-brand-50/60 border border-brand-100 rounded-xl p-4">
+                  <p class="text-xs sm:text-sm font-bold text-brand-800 mb-1.5">Langkah Penyelesaian:</p>
+                  <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
+                    ${stepsHtml}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      const finalScore = Math.round((earnedPoints / maxPoints) * 100);
+
+      document.getElementById('final-score-value').textContent = finalScore;
+      document.getElementById('perfect-questions-value').textContent = `${perfectQuestions} / ${quizQuestions.length}`;
+      document.getElementById('raw-points-value').textContent = `${earnedPoints} / ${maxPoints}`;
+
+      let feedbackMsg = 'Kerja bagus! Terus berlatih agar semakin mahir mengonversi satuan dan menghitung volume bangun ruang.';
+      if (finalScore === 100) {
+        feedbackMsg = 'Sempurna! Kamu menguasai konversi satuan pengukuran dan perhitungan volume balok dengan sangat teliti.';
+      } else if (finalScore >= 75) {
+        feedbackMsg = 'Hebat! Sebagian besar jawabanmu sudah tepat. Periksa kembali detail konversi satuan pada pembahasan di bawah.';
+      } else {
+        feedbackMsg = 'Jangan menyerah! Pelajari langkah-langkah konversi satuan dan rumus volume pada pembahasan di bawah, lalu coba ulangi kuis.';
+      }
+      document.getElementById('score-feedback-subtitle').textContent = feedbackMsg;
+      document.getElementById('review-cards-list').innerHTML = reviewCardsHtml;
+
+      // Toggle tampilan dari Kuis ke Hasil
+      document.getElementById('quiz-container').classList.add('hidden');
+      document.getElementById('stepper-bar').classList.add('hidden');
+      document.getElementById('header-progress-container').classList.add('hidden');
+      document.getElementById('results-container').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Reset kuis untuk dikerjakan ulang
+    function resetQuiz() {
+      isSubmitted = false;
+      currentQuestionIndex = 0;
+      userAnswers = {
+        1: { s1_1: null, s1_2: null, s1_3: null },
+        2: { s2_1: null, s2_2: null, s2_3: null },
+        3: null,
+        4: null
+      };
+
+      hideNotification();
+      document.getElementById('results-container').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      document.getElementById('stepper-bar').classList.remove('hidden');
+      document.getElementById('header-progress-container').classList.remove('hidden');
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCurrentQuestion();
+    });
+  </script>
+</body>
+</html>
